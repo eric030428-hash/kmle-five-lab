@@ -3,7 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
-  "scripts": {"start": "node server.mjs"},
-  "dependencies": {"express": "^5.1.0", "google-auth-library": "^10.0.0"}
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "build": "node --check server.mjs && node --check public/app.js",
+    "preview": "node server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "google-auth-library": "^10.0.0"
+  }
 }

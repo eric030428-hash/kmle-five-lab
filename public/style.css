@@ -25,3 +25,18 @@ fieldset label.key { background: #dcece3; }
 #score { color: #173a84; font-weight: 700; font-size: 1.25rem; margin-top: 1rem; }
 #status { margin-top: .55rem; }
 @media (max-width: 540px) { #generate { grid-template-columns: 1fr; } }
+body {background:#eef5f5;color:#102c36}
+header {background:#082e38;color:#a5f0d9;border:0}
+main {max-width:64rem}
+.hero {position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#083540,#0e5660 60%,#42467a);color:white;padding:clamp(1.6rem,6vw,4rem);border-radius:1.4rem}
+.hero p {max-width:32rem;color:#d0efeb}.hero h1 {font-size:clamp(3rem,8vw,5.5rem)}
+.trace {position:absolute;z-index:-1;right:-.02em;top:-.43em;font:bold 22rem/1.6 Georgia;color:#74ffe02b;transform:rotate(-9deg)}
+.panel,#quiz {border:1px solid #d5e2e2;border-radius:1rem;padding:clamp(1.1rem,3vw,2rem);box-shadow:0 12px 36px #23474b0b}
+button {border-radius:.6rem;background:#095f69;border-color:#095f69}input {border-radius:.5rem}
+.presets,.quizbar {display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin:.7rem 0 1.1rem}
+.presets button,.mark {color:#16575e;background:#e9f6f3;border:1px solid #c4dfd9;font-size:.86rem}
+.quizbar {background:#0c3a46;color:white;padding:.8rem;border-radius:.7rem;justify-content:space-between}
+.mark {margin-bottom:.5rem}fieldset.marked {border-left:3px solid #559e8a;padding-left:1rem}
+fieldset label {border:1px solid #d5e2e1;border-radius:.5rem;margin:.35rem 0;padding:.6rem}
+fieldset label:has(input:checked) {background:#e2f3f2;border-color:#16747c}
+#history div {display:grid;grid-template-columns:minmax(8rem,1fr) 2fr auto;gap:.7rem;align-items:center;padding:.35rem 0}meter {width:100%;accent-color:#0b7866}

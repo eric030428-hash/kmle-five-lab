@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>국시 5문항 연습실</title>
+  <title>국시 라운드</title>
   <link rel="stylesheet" href="/style.css">
   <script src="https://accounts.google.com/gsi/client" async></script>
   <script type="module" src="/app.js"></script>
@@ -11,8 +11,8 @@
 <body>
   <header><span>임상 추론 연습</span><span id="session">교육용 가상 증례</span></header>
   <main>
-    <h1>국시 5문항 연습실</h1>
-    <p>중심 단어를 넣어 새 가상 증례를 만들고, 다섯 문제를 푼 뒤 해설을 확인하세요.</p>
+    <div class="hero"><div class="trace" aria-hidden="true">∿</div><h1>국시 라운드</h1>
+    <p>중심 단어를 넣어 새 가상 증례를 만들고, 다섯 문제를 푼 뒤 해설을 확인하세요.</p></div>
     <section class="panel" aria-labelledby="start-title">
       <h2 id="start-title">문제 세트 시작</h2>
       <div id="signin"></div>
@@ -22,17 +22,20 @@
         <input id="topics" placeholder="예: 미숙아, 호흡곤란, 흉부 영상" maxlength="250" required>
         <button id="generate-button" type="submit" disabled>5문항 생성</button>
       </form>
+      <div class="presets" aria-label="추천 키워드"><button type="button" data-topic="미숙아, 호흡곤란">신생아 호흡</button><button type="button" data-topic="빈혈, 철대사">빈혈과 철대사</button><button type="button" data-topic="심전도, 흉통">심전도와 흉통</button></div>
       <button id="sample" type="button" class="secondary">샘플 5문항 풀기</button>
       <p id="status" role="status"></p>
     </section>
     <section id="quiz" hidden aria-labelledby="quiz-title">
       <h2 id="quiz-title"></h2>
-      <p id="score" role="status"></p>
+      <div class="quizbar"><span id="progress"></span><span id="elapsed"></span><button class="secondary" id="flagged" type="button" aria-pressed="false">표시한 문제만</button></div>
+      <button id="retry" type="button" class="secondary" hidden>오답만 다시 풀기</button><p id="score" role="status"></p>
       <form id="answers">
         <div id="items"></div>
         <button type="submit">채점 및 해설 보기</button>
       </form>
     </section>
+  <section class="panel"><h2>최근 7회 학습 기록</h2><div id="history"></div><button class="secondary" type="button" id="clear-history" hidden>기록 지우기</button></section>
   </main>
 </body>
 </html>

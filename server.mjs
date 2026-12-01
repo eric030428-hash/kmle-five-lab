@@ -14,7 +14,7 @@ app.use((req,res,next)=>{
   next();
 });
 app.use(express.static(fileURLToPath(new URL('./public',import.meta.url))));
-const clientId=process.env.GOOGLE_CLIENT_ID;
+const clientId=process.env.GOOGLE_CLIENT_ID||'806746326261-7b39b74hvh7ie94690e84ogin8t784sd.apps.googleusercontent.com';
 const geminiKey=process.env.GEMINI_API_KEY;
 const model=process.env.GEMINI_MODEL||'gemini-3.1-flash-lite';
 const google=new OAuth2Client(clientId);
@@ -130,4 +130,4 @@ app.use((error,req,res,next)=>{
   if(res.headersSent)return next(error);
   res.status(400).json({error:'요청 형식을 확인해 주세요.'});
 });
-app.listen(Number(process.env.PORT||8781),'0.0.0.0');
+app.listen(Number(process.env.PORT||3000),'0.0.0.0');
