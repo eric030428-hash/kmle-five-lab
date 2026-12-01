@@ -2,6 +2,7 @@ import express from 'express';
 import {randomInt,randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {OAuth2Client} from 'google-auth-library';
+import {saveAttempt,streamHistory} from './history.mjs';
 import {sample} from './sample.mjs';
 
 const app=express();
@@ -77,9 +78,16 @@ app.post('/api/session',async(req,res)=>{
   if(!await identity(req))return res.status(401).json({error:'Google 로그인 확인이 필요합니다.'});
   res.json({signedIn:true});
 });
-app.post('/api/sample',(req,res)=>{
+app.post('/api/history',async(req,res)=>{
+  const owner=await identity(req);
+  if(!owner)return res.status(401).json({error:'로그인이 필요합니다.'});
+  streamHistory(owner,res);
+});
+app.post('/api/sample',async(req,res)=>{
   if(!rate('sample:'+req.ip,limits.free,60000))return res.status(429).json({error:'잠시 후 다시 시도해 주세요.'});
-  startSet(res,sample,null,'sample');
+  const owner=await identity(req);
+  if(req.get('Authorization')&&!owner)return res.status(401).json({error:'로그인을 갱신해 주세요.'});
+  startSet(res,sample,owner,'sample');
 });
 app.post('/api/generate',async(req,res)=>{
   const owner=await identity(req);
@@ -121,10 +129,22 @@ app.post('/api/grade',async(req,res)=>{
   if(record.owner&&record.owner!==await identity(req))return res.status(401).json({error:'로그인한 계정을 다시 확인해 주세요.'});
   if(!Array.isArray(answers)||answers.length!==5||answers.some(x=>!Number.isInteger(x)||x<0||x>4))
     return res.status(400).json({error:'다섯 문항에 모두 답해 주세요.'});
-  if(record.result)return res.json(record.result);
+  if(!record.result){
   const results=record.items.map(({answer,explanation,distractors},i)=>({answer,explanation,distractors,selected:answers[i],correct:answer===answers[i]}));
   record.result={score:results.filter(x=>x.correct).length,results};
-  res.json(record.result);
+    record.gradedAt=Date.now();
+  }
+  if(record.owner && !record.saved){
+    const missed=record.result.results.flatMap((row,i)=>row.correct?[]:[i+1]);
+    try{
+      await saveAttempt(record.owner,{id,source:record.source,score:record.result.score,time:record.gradedAt,missed});
+      record.saved=true;
+    }catch(error){
+      console.warn('Firestore attempt save',error.code);
+      return res.status(503).json({error:'학습 기록을 저장하지 못했습니다. 채점 버튼을 다시 눌러 주세요.'});
+    }
+  }
+  res.json({...record.result,cloudSaved:Boolean(record.saved)});
 });
 app.use((error,req,res,next)=>{
   if(res.headersSent)return next(error);

@@ -48,10 +48,53 @@ async function api(path,body){
   if(!result.ok)throw new Error(data.error||'다시 시도해 주세요.');
   return data;
 }
+let historyController=null;
+async function followHistory(){
+  historyController?.abort();
+  const controller=new AbortController();
+  historyController=controller;
+  $('cloud-panel').hidden=false;
+  $('cloud-history').replaceChildren();
+  $('cloud-state').textContent='Firestore에서 기록을 불러오는 중입니다.';
+  while(!controller.signal.aborted){
+    try{
+      const response=await fetch('/api/history',{method:'POST',headers:{Authorization:'Bearer '+token},signal:controller.signal});
+      if(response.status===401){$('cloud-state').textContent='기록을 보려면 다시 로그인해 주세요.';return;}
+      if(!response.ok)throw new Error('history');
+      const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let pending='';
+      for(;;){
+        const {value,done}=await reader.read();
+        if(done||controller.signal.aborted)break;
+        pending+=value;
+        const lines=pending.split('\n');pending=lines.pop();
+        for(const line of lines){
+          if(!line)continue;
+          const event=JSON.parse(line);
+          if(event.error)throw new Error('history');
+          $('cloud-state').textContent='Firestore 실시간 연결 · 최근 7회';
+          const rows=event.attempts;
+          $('cloud-history').replaceChildren(...rows.map(row=>{
+            const entry=node('p','');
+            const date=new Date(row.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
+            entry.append(node('strong',row.score+' / 5'),node('span',date+' · '+(row.source==='gemini'?'생성':'샘플')+' · '+(row.missed.length?'오답 '+row.missed.join(', ')+'번':'전부 정답')));
+            return entry;
+          }));
+          if(!rows.length)$('cloud-history').textContent='로그인한 상태에서 채점하면 여기에 기록됩니다.';
+        }
+      }
+    }catch{
+      if(controller.signal.aborted)return;
+      $('cloud-state').textContent='연결이 끊겨 다시 연결하는 중입니다.';
+      await new Promise(resolve=>setTimeout(resolve,5000));
+    }
+  }
+}
 async function signIn(login){
   token=login.credential;
   try{
     await api('session');
+    void followHistory();
     $('session').textContent='Google 로그인 확인됨';
     $('signout').hidden=false;
     $('signin').hidden=true;
@@ -63,6 +106,7 @@ async function signIn(login){
   }
 }
 $('signout').addEventListener('click',()=>{
+  historyController?.abort();$('cloud-panel').hidden=true;$('cloud-history').replaceChildren();
   token=null;quiz=null;clearInterval(clock);
   $('session').textContent='교육용 가상 증례';
   $('signout').hidden=true;
@@ -177,11 +221,13 @@ $('answers').addEventListener('submit',async event=>{
       });
     };
     clearInterval(clock);flagsOnly=false;filterFlags();
+    if(!result.cloudSaved){
     const rows=historyEntries();
     rows.unshift({label:new Date().toLocaleDateString('ko-KR')+' · '+(submitting.source==='gemini'?'생성':'샘플'),score:result.score});
     try{localStorage.setItem(historyKey,JSON.stringify(rows.slice(0,7)));}catch{}
     drawHistory();
-    $('score').textContent=`점수 ${result.score} / 5`;
+    }
+    $('score').textContent=`점수 ${result.score} / 5${result.cloudSaved?" · Firestore 저장 완료":""}`;
   }catch(error){
     $('score').textContent=error.message;
     button.disabled=false;

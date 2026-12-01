@@ -13,6 +13,7 @@
     "preview": "node server.mjs"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "express": "^5.1.0",
     "google-auth-library": "^10.0.0"
   }

@@ -40,3 +40,7 @@ button {border-radius:.6rem;background:#095f69;border-color:#095f69}input {borde
 fieldset label {border:1px solid #d5e2e1;border-radius:.5rem;margin:.35rem 0;padding:.6rem}
 fieldset label:has(input:checked) {background:#e2f3f2;border-color:#16747c}
 #history div {display:grid;grid-template-columns:minmax(8rem,1fr) 2fr auto;gap:.7rem;align-items:center;padding:.35rem 0}meter {width:100%;accent-color:#0b7866}
+#cloud-panel {border-top:4px solid #127268}
+#cloud-state {color:#22665e}
+#cloud-history p {display:flex;align-items:center;flex-wrap:wrap;gap:.9rem;padding:.7rem 0;border-bottom:1px solid #d8e6e3}
+#cloud-history strong {color:#095f69}
