@@ -19,8 +19,8 @@ export function updateStudio(records,current){
  latest=records;
  const rows=Object.values(records),total=rows.reduce((a,r)=>a+(r.rounds||0),0),done=rows.filter(r=>r.rounds).length;
  $('kRounds').textContent=total;$('kDue').textContent=rows.filter(r=>r.reviewAt<=Date.now()).length;$('kPin').textContent=rows.filter(r=>r.pinned).length;
- $('completion').textContent=done+'/4';$('ring').style.setProperty('--completion',done*25+'%');
- $('bars').replaceChildren();cases.forEach((c,i)=>{const b=document.createElement('button'),bar=document.createElement('i'),name=document.createElement('span'),score=document.createElement('small');const r=records[c.id]||{};
- name.textContent=['미숙아','만삭아','급성 악화','정보 누락'][i];score.textContent=r.rounds?r.score+'/2':'미풀이';bar.style.setProperty('--fill',((r.score||0)*50)+'%');bar.style.setProperty('--color',palette[i]);b.append(name,bar,score);b.onclick=()=>selectCase(c);$('bars').append(b)});
- const i=cases.indexOf(current);$('scene').style.setProperty('--scene',palette[i]);$('sceneNo').textContent='CASE '+format(i+1)+' / 04';
+ $('completion').textContent=done+'/'+cases.length;$('ring').style.setProperty('--completion',done*100/cases.length+'%');
+ $('bars').replaceChildren();[...cases].sort((a,b)=>(records[b.id]?.updated||0)-(records[a.id]?.updated||0)).slice(0,4).forEach((c,i)=>{const b=document.createElement('button'),bar=document.createElement('i'),name=document.createElement('span'),score=document.createElement('small');const r=records[c.id]||{};
+ name.textContent=c.title;score.textContent=r.rounds?r.score+'/2':'미풀이';bar.style.setProperty('--fill',((r.score||0)*50)+'%');bar.style.setProperty('--color',palette[i]);b.append(name,bar,score);b.onclick=()=>selectCase(c);$('bars').append(b)});
+ const i=cases.indexOf(current);$('scene').style.setProperty('--scene',palette[i%palette.length]);$('sceneNo').textContent='CASE '+format(i+1)+' / '+cases.length;
 }

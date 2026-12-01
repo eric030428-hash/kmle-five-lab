@@ -49,3 +49,7 @@ export const decisions = ['계면활성제 부족 가능성','폐액 흡수 지�
 export const cues = ['저팽창과 양측 과립상 음영','엽간열 액체와 호전 경과','편측 호흡음 감소와 급격한 악화','재태연령·영상 정보 누락'];
 export const questions = ['먼저 비교할 단서는?', '내가 고른 근거의 약점은?', '추가로 확인할 정보는?'];
 export const answers = {preterm:0,term:1,sudden:2,missing:3};
+import {additionalSources,extendedCases} from './extended.mjs';
+sources.push(...additionalSources);
+cases.forEach((c,i)=>Object.assign(c,{topic:['초기 경과','초기 경과','급성 악화','정보 검토'][i],options:decisions,evidence:cues,answer:i,cueAnswer:i}));
+cases.push(...extendedCases);

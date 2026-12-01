@@ -1,5 +1,5 @@
 import {mountStudio,updateStudio} from './studio.mjs';
-import {cases,sources,cues,decisions,questions,answers} from './cases.mjs';
+import {cases,sources,questions} from './cases.mjs';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const day=['3','4'].includes(params.get('day'))?Number(params.get('day')):5;
 let current=cases.find(c=>c.id===params.get('case'))||cases[0],tab='증례 훈련',records={},token='',session=0,busy=false,flipped=false;
@@ -19,8 +19,12 @@ function render(){
  $('edition').textContent=['기초 실습','근거 시연','복습 스튜디오'][day-3];$('title').textContent=c.title;$('age').textContent='재태연령 · '+c.age;
  const lib=$('library');lib.replaceChildren();let count=0;
  for(const x of cases){const row=records[x.id]||{},filter=$('filter').value;
+ if($('topic').value&&x.topic!==$('topic').value)continue;
+ const query=$('search').value.trim().toLowerCase();
+ if(query&&![x.title,x.age,x.course,x.film,x.topic].join(' ').toLowerCase().includes(query))continue;
  if(filter==='review'&&!(row.reviewAt<=Date.now())||filter==='pin'&&!row.pinned)continue;
  count++;const b=button(x.title,()=>setCase(x),c===x?'on':'');b.append(el('small',(row.pinned?'★ · ':'')+(row.rounds?row.rounds+'회 풀이 · '+row.score+'/2':'미학습')));lib.append(b);}
+ $('found').textContent=count+'개 증례';
  if(!count)lib.append(el('p','조건에 맞는 증례가 없습니다.'));
  $('stats').textContent=(token?'계정 서가':'게스트 연습')+' · 누적 '+Object.values(records).reduce((a,x)=>a+(x.rounds||0),0)+'회';
  $('nav').replaceChildren(...tabs.map(t=>button(t,()=>{tab=t;render()},t===tab?'on':'')));p.replaceChildren();
@@ -31,9 +35,9 @@ function render(){
  async function save(action,payload,guest,epoch){const result=token?await api(action,{id:c.id,...payload}):guest;if(session!==epoch)return false;records[c.id]=result;return true}
  if(tab==='증례 훈련'){
  p.append(el('h2','첫 회진에서 무엇을 볼까요?'));line('초기 경과',c.course);line('영상 기록',c.film);
- field('가장 타당한 해석',decisions,'decision');field('해석을 지지하는 단서',cues,'cue');
+ field('가장 타당한 해석',c.options,'decision');field('해석을 지지하는 단서',c.evidence,'cue');
  run('추론 채점',async epoch=>{const {decision,cue}=draft;if(decision===null||cue===null)throw Error('해석과 단서를 모두 선택하세요.');
- const score=+(decision===answers[c.id]) + +(cue===answers[c.id]);if(await save('grade',{decision,cue},{...r,decision,cue,rounds:(r.rounds||0)+1,score,reviewAt:Date.now()+(score===2?3:0)*86400000},epoch))status(token?'채점 결과를 계정 서가에 저장했습니다.':'게스트 연습을 채점했습니다. 계정 저장은 로그인 후 이용하세요.');},'primary');
+ const score=+(decision===c.answer) + +(cue===c.cueAnswer);if(await save('grade',{decision,cue},{...r,decision,cue,rounds:(r.rounds||0)+1,score,reviewAt:Date.now()+(score===2?3:0)*86400000},epoch))status(token?'채점 결과를 계정 서가에 저장했습니다.':'게스트 연습을 채점했습니다. 계정 저장은 로그인 후 이용하세요.');},'primary');
  if(r.rounds){note('최근 '+r.score+'/2 · '+c.inference);line('감별할 점',c.alternatives);line('복습 예정',new Date(r.reviewAt).toLocaleDateString('ko-KR'))}
  }else if(tab==='AI 튜터'){
  p.append(el('h2','내 추론을 질문으로 점검하기'));note('증례 훈련에서 고른 해석과 단서를 바탕으로 답합니다. 질문을 누르면 가상 증례와 선택 항목이 Gemini에 전송됩니다.');
@@ -51,6 +55,8 @@ function render(){
  run(r.pinned?'★ 고정 해제':'☆ 서가에 고정',async epoch=>{if(await save('pin',{value:!r.pinned},{...r,pinned:!r.pinned},epoch))status('서가를 갱신했습니다.')});tools.append(p.lastChild);
  if(day>=4)tools.append(button('증례 링크 복사',async()=>{try{await navigator.clipboard.writeText(location.href);status('현재 증례 링크를 복사했습니다.')}catch{status(location.href)}}));
 }
+for(const topic of new Set(cases.map(c=>c.topic)))$('topic').append(new Option(topic,topic));
+$('search').oninput=render;$('topic').onchange=render;
 mountStudio(c=>{tab='증례 훈련';setCase(c)},day);
 $('filter').onchange=render;
 function reset(){session++;token='';records={};for(const key in choices)delete choices[key];$('logout').hidden=true;$('signin').hidden=false;render()}
