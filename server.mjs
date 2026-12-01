@@ -1,3 +1,4 @@
+import {addNicu} from './nicu.mjs';
 import express from 'express';
 import {randomInt,randomUUID} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -150,4 +151,5 @@ app.use((error,req,res,next)=>{
   if(res.headersSent)return next(error);
   res.status(400).json({error:'요청 형식을 확인해 주세요.'});
 });
+addNicu(app,{identity,rate,geminiKey,model});
 app.listen(Number(process.env.PORT||3000),'0.0.0.0');
