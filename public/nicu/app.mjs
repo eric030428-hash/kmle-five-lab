@@ -1,3 +1,4 @@
+import {mountStudio,updateStudio} from './studio.mjs';
 import {cases,sources,cues,decisions,questions,answers} from './cases.mjs';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const day=['3','4'].includes(params.get('day'))?Number(params.get('day')):5;
@@ -14,6 +15,7 @@ async function api(action,data={}){
 }
 function render(){
  const c=current,p=$('panel'),r=records[c.id]||{}, draft=choices[c.id]??={decision:r.decision??null,cue:r.cue??null};
+ updateStudio(records,c);
  $('edition').textContent=['기초 실습','근거 시연','복습 스튜디오'][day-3];$('title').textContent=c.title;$('age').textContent='재태연령 · '+c.age;
  const lib=$('library');lib.replaceChildren();let count=0;
  for(const x of cases){const row=records[x.id]||{},filter=$('filter').value;
@@ -49,6 +51,7 @@ function render(){
  run(r.pinned?'★ 고정 해제':'☆ 서가에 고정',async epoch=>{if(await save('pin',{value:!r.pinned},{...r,pinned:!r.pinned},epoch))status('서가를 갱신했습니다.')});tools.append(p.lastChild);
  if(day>=4)tools.append(button('증례 링크 복사',async()=>{try{await navigator.clipboard.writeText(location.href);status('현재 증례 링크를 복사했습니다.')}catch{status(location.href)}}));
 }
+mountStudio(c=>{tab='증례 훈련';setCase(c)},day);
 $('filter').onchange=render;
 function reset(){session++;token='';records={};for(const key in choices)delete choices[key];$('logout').hidden=true;$('signin').hidden=false;render()}
 $('logout').onclick=()=>{google.accounts.id.disableAutoSelect();reset();status('로그아웃했습니다.')};
